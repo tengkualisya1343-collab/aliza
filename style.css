@@ -1,0 +1,30 @@
+/* ========================================
+   DapurAliza — Custom Styles
+   (Tailwind handles most; ini cuma yang custom)
+   ======================================== */
+
+body {
+  background-color: #F2EFE9;
+  color: #1F2328;
+  -webkit-tap-highlight-color: transparent;
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+}
+
+/* Hide scrollbar tapi tetap scrollable */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Panel fade-in animation */
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-panel { animation: fadeSlide 0.22s ease-out forwards; }
+
+/* Sparkle spin (loading AI Chef) */
+@keyframes spinSparkle {
+  0%   { transform: rotate(0deg) scale(1); }
+  50%  { transform: rotate(180deg) scale(1.2); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+.spin-sparkle { display: inline-block; animation: spinSparkle 0.65s ease-in-out; }

@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#FAF8F5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="DapurAliza" />
+  <meta name="description" content="DapurAliza — Asisten Pintar Meal Prep Otomatis, Resep Masakan AI, Daftar Belanja & Checklist Stok Kulkas, Freezer, dan Lemari Dapur." />
+  <title>DapurAliza — Auto Meal Prep, Resep & Stok Dapur</title>
+
+  <!-- Inline PWA Web App Manifest for Android & iOS Home Screen -->
+  <link rel="manifest" href='data:application/manifest+json,{"name":"DapurAliza — Meal Prep & Stok Dapur","short_name":"DapurAliza","start_url":".","display":"standalone","background_color":"#FAF8F5","theme_color":"#F0643B","icons":[{"src":"data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><rect width=%27100%27 height=%27100%27 rx=%2724%27 fill=%27%23FCECE4%27/><text x=%2750%27 y=%2768%27 font-size=%2758%27 text-anchor=%27middle%27>🍲</text></svg>","sizes":"192x192","type":"image/svg+xml"}]}' />
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="tailwind.config.js"></script>
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="min-h-screen flex justify-center">
+
+  <!-- Main Responsive Mobile-First App Shell -->
+  <div class="w-full max-w-2xl min-h-screen bg-cream shadow-sm border-x border-[#EDE8E0] flex flex-col relative pb-24">
+
+    <!-- Floating Toast Notification -->
+    <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 -translate-y-2 w-max max-w-[92vw]">
+      <div class="bg-ink-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2">
+        <span id="toast-icon">✨</span>
+        <span id="toast-msg" class="truncate">Selamat datang di DapurAliza!</span>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: RENCANA (AUTO MEAL PREP & BUDGET DASHBOARD)                    -->
+    <!-- ===================================================================== -->
+    <section id="tab-rencana" class="tab-panel px-4 sm:px-6 pt-5 space-y-5 animate-panel">
+      <!-- Branded Top Header + Greeting + Sync Status -->
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="inline-flex items-center gap-1 text-xs font-extrabold text-terra-500">
+              <span>🍲</span>
+              <span>DapurAliza</span>
+            </span>
+            <span class="text-ink-400 text-xs">•</span>
+            <p id="header-date-str" class="text-xs font-bold text-ink-500">Kamis, 3 Desember</p>
+            <button id="cloud-sync-pill" onclick="openAuthModal()" class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-white border border-[#EDE8E0] text-ink-700 shadow-2xs transition">
+              💾 Mode Lokal
+            </button>
+          </div>
+          <h1 id="header-greeting" class="text-2xl sm:text-3xl font-extrabold text-ink-900 mt-0.5 truncate">Selamat pagi!</h1>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="openAiRecipeModal('stock')" class="bg-terra-50 hover:bg-terra-100 border border-terra-200 text-terra-600 px-3 py-2 rounded-2xl text-xs font-extrabold flex items-center gap-1 shadow-2xs transition">
+            <span>✨</span>
+            <span class="hidden sm:inline">AI Resep</span>
+          </button>
+          <button id="header-account-btn" onclick="openAuthModal()" class="bg-white hover:bg-cream border border-[#EDE8E0] pl-1.5 pr-2.5 py-1 rounded-full flex items-center gap-1.5 shadow-2xs transition" title="Akun DapurAliza & Sinkronisasi Cloud">
+            <div id="header-avatar-box" class="w-7 h-7 rounded-full bg-peach-100 text-terra-600 font-extrabold text-xs flex items-center justify-center overflow-hidden">
+              A
+            </div>
+            <span id="header-account-label" class="text-[11px] font-extrabold text-ink-900">Masuk</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Warm Peach Weekly Budget Summary Card -->
+      <div class="bg-gradient-to-br from-peach-100 to-peach-200 rounded-3xl p-5 border border-[#F5CBB6] relative overflow-hidden">
+        <div class="flex justify-between items-start gap-2 relative z-10">
+          <div class="space-y-1.5">
+            <p id="hero-date-range" class="text-[11px] font-extrabold uppercase tracking-wider text-terra-600">
+              RENCANA MULAI BESOK (4 – 8 DES)
+            </p>
+            <div class="flex items-baseline gap-1.5">
+              <span id="hero-est-spend" class="text-3xl sm:text-4xl font-extrabold text-ink-900">Rp 85rb</span>
+              <span id="hero-budget-cap" class="text-xs sm:text-sm font-semibold text-ink-700">/ 200rb</span>
+            </div>
+
+            <!-- Budget Progress Bar -->
+            <div class="w-44 sm:w-56 h-2.5 bg-white/85 rounded-full overflow-hidden">
+              <div id="hero-budget-bar" class="h-full bg-terra-500 rounded-full transition-all duration-300" style="width: 42%"></div>
+            </div>
+
+            <!-- Sisa Budget & Hemat Stok Badges -->
+            <div class="flex flex-wrap items-center gap-1.5 pt-1.5">
+              <div class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-xl shadow-2xs">
+                <span class="w-4 h-4 rounded-md bg-sage-600 text-white text-[10px] flex items-center justify-center font-bold">✓</span>
+                <span id="hero-remaining-budget" class="text-xs font-bold text-sage-700">Sisa Budget: Rp 115rb</span>
+              </div>
+              <div id="hero-saved-badge" class="inline-flex items-center gap-1 bg-sage-100 border border-sage-300 px-2.5 py-1 rounded-xl">
+                <span class="text-xs">🧊</span>
+                <span id="hero-saved-text" class="text-[11px] font-bold text-sage-700">Hemat Rp 45rb dari stok</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cute Smiling Coral Cooking Pot SVG -->
+          <div class="shrink-0 select-none -mr-1">
+            <svg width="92" height="92" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M40 23C38 18 42 14 40 9" stroke="#F0643B" stroke-width="4" stroke-linecap="round"/>
+              <path d="M58 23C56 18 60 14 58 9" stroke="#F0643B" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="50" cy="30" r="5" fill="#D9532B"/>
+              <path d="M22 40C22 34 34 30 50 30C66 30 78 34 78 40H22Z" fill="#F0643B"/>
+              <rect x="16" y="39" width="68" height="6" rx="3" fill="#D9532B"/>
+              <rect x="10" y="51" width="12" height="7" rx="3.5" fill="#D9532B"/>
+              <rect x="78" y="51" width="12" height="7" rx="3.5" fill="#D9532B"/>
+              <path d="M21 47H79V71C79 79.8366 71.8366 87 63 87H37C28.1634 87 21 79.8366 21 71V47Z" fill="#F0643B"/>
+              <circle cx="38" cy="62" r="3.3" fill="#1F2328"/>
+              <circle cx="62" cy="62" r="3.3" fill="#1F2328"/>
+              <circle cx="31" cy="67" r="3.2" fill="#F9A682"/>
+              <circle cx="69" cy="67" r="3.2" fill="#F9A682"/>
+              <path d="M43 67C45.5 71.5 54.5 71.5 57 67" stroke="#1F2328" stroke-width="3.3" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Full-Width Orange CTA Bar -->
+        <button onclick="switchTab('belanja')" class="w-full mt-4 bg-terra-500 hover:bg-terra-600 active:scale-[0.99] text-white font-bold text-xs sm:text-sm py-3 px-4 rounded-2xl flex items-center justify-between transition shadow-xs">
+          <span class="flex items-center gap-2">
+            <span>🛒</span>
+            <span id="hero-shop-count">10 item siap dibeli</span>
+          </span>
+          <span>Ke daftar belanja →</span>
+        </button>
+      </div>
+
+      <!-- Smart Auto-Generator Control Panel -->
+      <div class="bg-white rounded-2xl p-4 border border-[#EDE8E0] space-y-3 shadow-2xs">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h2 class="text-sm font-extrabold text-ink-900">Penyusun Meal Prep Otomatis</h2>
+            <p id="auto-rules-summary" class="text-[11px] text-ink-500 truncate mt-0.5">
+              1 dewasa • Bebas: cabai, tauge • Maks Rp 200rb
+            </p>
+          </div>
+          <button id="btn-auto-plan" onclick="runSmartMealPlanner(getState().autoStrategy)" class="bg-terra-500 hover:bg-terra-600 active:scale-95 text-white text-xs sm:text-sm font-extrabold px-3.5 py-2.5 rounded-2xl shadow-xs flex items-center gap-1.5 transition shrink-0">
+            <span id="sparkle-icon">✨</span>
+            <span id="btn-auto-plan-label">Susun Meal Prep Otomatis</span>
+          </button>
+        </div>
+
+        <!-- 5 One-Tap Strategy Pills -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          <button onclick="runSmartMealPlanner('ai_balanced')" data-strat="ai_balanced" class="strat-btn px-3 py-2 rounded-2xl border text-xs font-bold transition shrink-0 flex items-center gap-1.5">
+            <span>✨</span><span>Rekomendasi AI</span>
+          </button>
+          <button onclick="runSmartMealPlanner('use_stock')" data-strat="use_stock" class="strat-btn px-3 py-2 rounded-2xl border text-xs font-bold transition shrink-0 flex items-center gap-1.5">
+            <span>🧊</span><span>Habiskan Stok Dulu</span>
+          </button>
+          <button onclick="runSmartMealPlanner('batch')" data-strat="batch" class="strat-btn px-3 py-2 rounded-2xl border text-xs font-bold transition shrink-0 flex items-center gap-1.5">
+            <span>🍱</span><span>Batch 2-3 Hari</span>
+          </button>
+          <button onclick="runSmartMealPlanner('frugal')" data-strat="frugal" class="strat-btn px-3 py-2 rounded-2xl border text-xs font-bold transition shrink-0 flex items-center gap-1.5">
+            <span>💸</span><span>Hemat Anak Kos</span>
+          </button>
+          <button onclick="runSmartMealPlanner('fast15')" data-strat="fast15" class="strat-btn px-3 py-2 rounded-2xl border text-xs font-bold transition shrink-0 flex items-center gap-1.5">
+            <span>⚡</span><span>Serba 15 Menit</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Weekly Batch Prep Guide Card -->
+      <div class="bg-sage-100 rounded-2xl border border-sage-300/70 overflow-hidden">
+        <button onclick="toggleBatchPrepGuide()" class="w-full p-4 flex items-center justify-between text-left">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-white flex items-center justify-center text-base shadow-2xs">📋</span>
+            <div>
+              <h3 class="text-sm font-extrabold text-ink-900">Panduan Batch Prep Mingguan</h3>
+              <p class="text-[11px] text-ink-500">Langkah marinasi lauk, potong sayur & simpan di wadah thinwall</p>
+            </div>
+          </div>
+          <span id="batch-prep-chevron" class="text-xs font-extrabold text-sage-700 bg-white px-2.5 py-1 rounded-full">Lihat ▾</span>
+        </button>
+        <div id="batch-prep-body" class="hidden px-4 pb-4 space-y-2.5 border-t border-sage-200 pt-3">
+          <div id="batch-prep-content" class="space-y-2 text-xs text-ink-700"></div>
+        </div>
+      </div>
+
+      <!-- Daily Meal Plan Section Header -->
+      <div class="flex items-center justify-between pt-1">
+        <div class="flex items-center gap-2">
+          <h2 class="text-sm font-extrabold uppercase tracking-wide text-ink-900">RENCANA HARIAN</h2>
+          <span id="plan-days-badge" class="bg-sage-200 text-sage-700 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">5 Hari</span>
+        </div>
+        <button onclick="switchTab('pengaturan')" class="text-xs font-bold text-terra-500 hover:text-terra-600">
+          Atur Porsi & Alat →
+        </button>
+      </div>
+
+      <!-- Daily Meal Plan Cards Container -->
+      <div id="meal-plan-container" class="space-y-4"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: BELANJA (SMART AUTO-CALCULATED SHOPPING LIST)                  -->
+    <!-- ===================================================================== -->
+    <section id="tab-belanja" class="tab-panel hidden px-4 sm:px-6 pt-5 space-y-4 animate-panel">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-ink-900">Daftar Belanja</h1>
+          <p class="text-xs text-ink-500 mt-0.5">Otomatis menjumlahkan kebutuhan resep & memotong sisa stok dapur</p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="shareShoppingListWhatsApp()" class="bg-sage-600 hover:bg-sage-700 text-white text-xs font-extrabold px-3 py-2 rounded-2xl shadow-2xs transition flex items-center gap-1" title="Kirim Daftar Belanja ke WhatsApp">
+            <span>📲</span>
+            <span>Kirim ke WhatsApp</span>
+          </button>
+          <button onclick="openAddManualShopModal()" class="bg-white hover:bg-cream border border-[#EDE8E0] text-ink-900 text-xs font-extrabold px-3 py-2 rounded-2xl shadow-2xs transition">
+            + Item
+          </button>
+        </div>
+      </div>
+
+      <!-- Search + Filter Pills -->
+      <div class="space-y-2.5">
+        <div class="relative">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400 text-sm">🔍</span>
+          <input id="shop-search-input" type="text" oninput="renderBelanja()" placeholder="Cari bahan belanja..." class="w-full bg-white border border-[#EDE8E0] rounded-2xl pl-9 pr-4 py-2.5 text-xs sm:text-sm focus:outline-none focus:border-terra-500" />
+        </div>
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <button onclick="setShopFilter('all')" data-shop-filter="all" class="shop-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold border transition shrink-0">Semua</button>
+          <button onclick="setShopFilter('to_buy')" data-shop-filter="to_buy" class="shop-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold border transition shrink-0">Perlu Dibeli</button>
+          <button onclick="setShopFilter('covered')" data-shop-filter="covered" class="shop-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold border transition shrink-0">🧊 Sudah Ada di Stok</button>
+        </div>
+      </div>
+
+      <!-- Total Ring & Simpan Belanjaan ke Stok CTA -->
+      <div class="bg-white rounded-2xl p-4 border border-[#EDE8E0] flex items-center justify-between gap-3 shadow-2xs">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-12 h-12 rounded-full border-[3px] border-terra-500 flex items-center justify-center shrink-0">
+            <span id="shop-ring-count" class="text-xs font-extrabold text-ink-900">0/10</span>
+          </div>
+          <div class="min-w-0">
+            <p class="text-xs text-ink-500 font-semibold">Perkiraan total belanja:</p>
+            <p id="shop-total-rp" class="text-lg font-extrabold text-ink-900 truncate">Rp 85.000</p>
+            <p id="shop-subtitle-count" class="text-[11px] text-ink-400 truncate">10 item belum dibeli</p>
+          </div>
+        </div>
+        <button id="btn-save-bought-to-stok" onclick="saveBoughtItemsToStok()" class="hidden bg-sage-600 hover:bg-sage-700 text-white text-xs font-extrabold px-3.5 py-2.5 rounded-2xl shadow-xs shrink-0 transition">
+          📥 Simpan Belanjaan ke Stok
+        </button>
+      </div>
+
+      <!-- Grouped Shopping Categories Container -->
+      <div id="shopping-groups-container" class="space-y-4"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: RESEPKU & AI CHEF                                              -->
+    <!-- ===================================================================== -->
+    <section id="tab-resepku" class="tab-panel hidden px-4 sm:px-6 pt-5 space-y-4 animate-panel">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div class="flex items-baseline gap-2">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-ink-900">Resepku</h1>
+            <span id="recipe-total-label" class="text-xs font-bold text-ink-400">(10 resep)</span>
+          </div>
+          <p class="text-xs text-ink-500 mt-0.5">Panduan memasak langkah demi langkah + Asisten AI Chef</p>
+        </div>
+        <button onclick="openAiRecipeModal('stock')" class="bg-terra-500 hover:bg-terra-600 text-white text-xs font-extrabold px-3.5 py-2.5 rounded-2xl shadow-xs flex items-center gap-1.5 shrink-0 transition">
+          <span>✨</span>
+          <span>AI Pikirkan Resep Baru</span>
+        </button>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="relative">
+        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400 text-sm">🔍</span>
+        <input id="recipe-search-input" type="text" oninput="renderRecipes()" placeholder="Cari resep atau bahan di kulkas..." class="w-full bg-white border border-[#EDE8E0] rounded-2xl pl-9 pr-4 py-2.5 text-xs sm:text-sm focus:outline-none focus:border-terra-500" />
+      </div>
+
+      <!-- Category Filter Chips -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <button onclick="setRecipeFilter('Semua')" data-rec-filter="Semua" class="rec-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold border transition shrink-0">Semua</button>
+        <button onclick="setRecipeFilter('Favorit')" data-rec-filter="Favorit" class="rec-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold border transition shrink-0">❤️ Favorit</button>
+        <button onclick="setRecipeFilter('Resep AI')" data-rec-filter="Resep AI" class="rec-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold border transition shrink-0">✨ Resep AI</button>
+        <button onclick="setRecipeFilter('Lauk Utama')" data-rec-filter="Lauk Utama" class="rec-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold border transition shrink-0">Lauk Utama</button>
+        <button onclick="setRecipeFilter('Sayur')" data-rec-filter="Sayur" class="rec-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold border transition shrink-0">Sayur</button>
+        <button onclick="setRecipeFilter('Pelengkap')" data-rec-filter="Pelengkap" class="rec-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold border transition shrink-0">Pelengkap</button>
+      </div>
+
+      <!-- 2-Column Recipe Cards Grid -->
+      <div id="recipes-grid" class="grid grid-cols-2 gap-3.5"></div>
+
+      <!-- Floating "+ Buat Resep" Button -->
+      <div class="flex justify-center pt-2">
+        <button onclick="openCreateRecipeModal()" class="bg-terra-500 hover:bg-terra-600 text-white text-xs sm:text-sm font-extrabold px-5 py-3 rounded-full shadow-xs flex items-center gap-1.5 transition">
+          <span class="text-base">+</span>
+          <span>Buat Resep</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: STOK (CHECKLIST KULKAS, FREEZER & LEMARI DAPUR)                -->
+    <!-- ===================================================================== -->
+    <section id="tab-stok" class="tab-panel hidden px-4 sm:px-6 pt-5 space-y-4 animate-panel">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-ink-900">Stok Dapur</h1>
+          <div class="flex items-center gap-2 mt-1">
+            <span id="stat-stok-avail" class="text-xs font-bold text-sage-700 bg-sage-100 px-2.5 py-0.5 rounded-full">✓ 12 Tersedia</span>
+            <span id="stat-stok-empty" class="text-xs font-bold text-red-600 bg-red-50 px-2.5 py-0.5 rounded-full">✕ 2 Habis</span>
+          </div>
+        </div>
+        <button onclick="openStokModal()" class="bg-terra-500 hover:bg-terra-600 text-white text-xs font-extrabold px-3.5 py-2.5 rounded-2xl shadow-xs shrink-0 transition">
+          + Tambah Stok
+        </button>
+      </div>
+
+      <!-- Priority Perishable Alert Card ("⚠️ Segera Pakai Dulu") -->
+      <div id="use-first-card" class="bg-gradient-to-r from-peach-100 to-peach-200 rounded-2xl p-4 border border-[#F5CBB6] space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">⚠️</span>
+            <div>
+              <h3 class="text-xs sm:text-sm font-extrabold text-ink-900">Segera Pakai Dulu</h3>
+              <p class="text-[11px] text-ink-700">Bahan cepat layu di kulkas — olah duluan supaya tidak mubazir</p>
+            </div>
+          </div>
+          <button onclick="openAiRecipeModal('perishable')" class="bg-terra-500 hover:bg-terra-600 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-xl shadow-2xs shrink-0 transition">
+            ✨ AI Carikan Resep
+          </button>
+        </div>
+        <div id="use-first-list" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Storage Location Filter Tabs -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <button onclick="setStokLoc('Semua')" data-loc="Semua" class="stok-loc-btn px-3.5 py-2 rounded-2xl border text-xs font-extrabold transition shrink-0">
+          Semua (<span id="loc-count-Semua">0</span>)
+        </button>
+        <button onclick="setStokLoc('Kulkas')" data-loc="Kulkas" class="stok-loc-btn px-3.5 py-2 rounded-2xl border text-xs font-extrabold transition shrink-0">
+          🧊 Kulkas (<span id="loc-count-Kulkas">0</span>)
+        </button>
+        <button onclick="setStokLoc('Freezer')" data-loc="Freezer" class="stok-loc-btn px-3.5 py-2 rounded-2xl border text-xs font-extrabold transition shrink-0">
+          ❄️ Freezer (<span id="loc-count-Freezer">0</span>)
+        </button>
+        <button onclick="setStokLoc('Lemari Dapur')" data-loc="Lemari Dapur" class="stok-loc-btn px-3.5 py-2 rounded-2xl border text-xs font-extrabold transition shrink-0">
+          🗄️ Lemari Dapur (<span id="loc-count-Lemari">0</span>)
+        </button>
+      </div>
+
+      <!-- Search Stok -->
+      <div class="relative">
+        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400 text-sm">🔍</span>
+        <input id="stok-search-input" type="text" oninput="renderStok()" placeholder="Cari isi kulkas, freezer, atau bumbu lemari..." class="w-full bg-white border border-[#EDE8E0] rounded-2xl pl-9 pr-4 py-2.5 text-xs sm:text-sm focus:outline-none focus:border-terra-500" />
+      </div>
+
+      <!-- Grouped Stok Cards Container -->
+      <div id="stok-groups-container" class="space-y-4"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 5: PENGATURAN (AKUN, PROFIL DAPUR & HOSTING PUBLIK)               -->
+    <!-- ===================================================================== -->
+    <section id="tab-pengaturan" class="tab-panel hidden px-4 sm:px-6 pt-5 space-y-5 animate-panel">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-ink-900">Pengaturan Akun & Dapur</h1>
+        <p class="text-xs text-ink-500 mt-0.5">Kelola akun DapurAliza, profil dapur, dan konfigurasi hosting publik</p>
+      </div>
+
+      <!-- User Profile & Auth Card -->
+      <div class="bg-white rounded-2xl p-4 border border-[#EDE8E0] space-y-3 shadow-2xs">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div id="profile-avatar-lg" class="w-12 h-12 rounded-full bg-peach-100 text-terra-600 font-extrabold text-lg flex items-center justify-center shrink-0 overflow-hidden border border-terra-200">
+              A
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <h2 id="profile-display-name" class="text-base font-extrabold text-ink-900 truncate">Tamu DapurAliza</h2>
+                <span id="profile-sync-badge" class="inline-block bg-cream text-ink-700 border border-[#EDE8E0] text-[10px] font-extrabold px-2 py-0.5 rounded-full">
+                  💾 Mode Lokal
+                </span>
+              </div>
+              <p id="profile-email-text" class="text-xs text-ink-500 truncate mt-0.5">Masuk untuk sinkronisasi otomatis antar HP & Laptop</p>
+            </div>
+          </div>
+
+          <button id="profile-auth-action-btn" onclick="openAuthModal()" class="bg-terra-500 hover:bg-terra-600 text-white text-xs font-extrabold px-3.5 py-2.5 rounded-2xl shadow-2xs shrink-0 transition">
+            Masuk / Daftar
+          </button>
+        </div>
+
+        <!-- Guest-to-Account Migration Prompt -->
+        <div id="guest-merge-banner" class="hidden bg-sage-100 border border-sage-300 rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div class="text-xs text-ink-700">
+            <p class="font-extrabold text-ink-900">📦 Data Tamu Lokal Tersedia</p>
+            <p class="text-[11px] text-ink-700">Gabungkan stok kulkas & resep lokalmu ke akun DapurAliza ini?</p>
+          </div>
+          <button onclick="syncGuestDataToCloudAccount()" class="bg-sage-600 hover:bg-sage-700 text-white text-[11px] font-extrabold px-3 py-2 rounded-xl shrink-0 transition">
+            ☁️ Gabungkan Data
+          </button>
+        </div>
+      </div>
+
+      <!-- Group 1: Dapur & Anggota -->
+      <div class="bg-sage-100 rounded-2xl p-4 space-y-2.5">
+        <h3 class="text-sm font-extrabold text-ink-900 px-1">Dapur & Anggota</h3>
+
+        <div class="bg-white rounded-2xl p-3.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-terra-50 text-terra-500 flex items-center justify-center">🍴</span>
+            <div>
+              <p class="text-[11px] text-ink-400 font-medium">Ukuran Porsi</p>
+              <p id="cfg-portion-label" class="text-sm font-extrabold text-ink-900">1 dewasa</p>
+            </div>
+          </div>
+          <select id="cfg-portion" onchange="saveSettingsFromUI()" class="bg-cream border border-[#EDE8E0] rounded-xl px-3 py-1.5 text-xs font-bold text-ink-900">
+            <option value="1" selected>1 dewasa</option>
+            <option value="2">2 dewasa</option>
+            <option value="3">3 dewasa</option>
+            <option value="4">4 dewasa</option>
+          </select>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-terra-50 text-terra-500 flex items-center justify-center">👛</span>
+            <div>
+              <p class="text-[11px] text-ink-400 font-medium">Budget Mingguan (Rp)</p>
+              <input id="cfg-budget" type="number" step="10000" min="30000" value="200000" onchange="saveSettingsFromUI()" class="text-sm font-extrabold text-ink-900 bg-cream border border-[#EDE8E0] rounded-xl px-2.5 py-1 mt-0.5 w-36" />
+            </div>
+          </div>
+          <span class="text-[11px] text-ink-400 font-medium">Target maksimal</span>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 grid grid-cols-2 gap-2.5">
+          <div>
+            <p class="text-[11px] text-ink-400 font-medium mb-1">Durasi Rencana</p>
+            <select id="cfg-days" onchange="saveSettingsFromUI()" class="w-full bg-cream border border-[#EDE8E0] rounded-xl px-2.5 py-1.5 text-xs font-bold text-ink-900">
+              <option value="4">4 Hari</option>
+              <option value="5" selected>5 Hari</option>
+              <option value="7">7 Hari</option>
+            </select>
+          </div>
+          <div>
+            <p class="text-[11px] text-ink-400 font-medium mb-1">Komposisi Harian</p>
+            <select id="cfg-package" onchange="saveSettingsFromUI()" class="w-full bg-cream border border-[#EDE8E0] rounded-xl px-2.5 py-1.5 text-xs font-bold text-ink-900">
+              <option value="lauk_sayur" selected>Lauk Utama + Sayur</option>
+              <option value="lauk_only">Lauk Utama Saja</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-terra-50 text-terra-500 flex items-center justify-center">🍳</span>
+            <div>
+              <p class="text-[11px] text-ink-400 font-medium">Peralatan Dapur</p>
+              <p class="text-xs text-ink-700">Penyusun otomatis menyesuaikan alat masak yang aktif</p>
+            </div>
+          </div>
+          <div id="cfg-appliances-list" class="flex flex-wrap gap-1.5 pt-1"></div>
+        </div>
+      </div>
+
+      <!-- Group 2: Preferensi Makanan & Alergi -->
+      <div class="bg-sage-100 rounded-2xl p-4 space-y-2.5">
+        <h3 class="text-sm font-extrabold text-ink-900 px-1">Preferensi Makanan</h3>
+
+        <div class="bg-white rounded-2xl p-3.5 grid grid-cols-2 gap-2.5">
+          <div>
+            <p class="text-[11px] text-ink-400 font-medium mb-1">Kebutuhan Diet</p>
+            <select id="cfg-diet" onchange="saveSettingsFromUI()" class="w-full bg-cream border border-[#EDE8E0] rounded-xl px-2.5 py-1.5 text-xs font-bold text-ink-900">
+              <option value="Tanpa diet khusus" selected>Tanpa diet khusus</option>
+              <option value="Tinggi Protein">Tinggi Protein</option>
+              <option value="Rendah Minyak">Rendah Minyak</option>
+              <option value="Ramah Anak / Tidak Pedas">Tidak Pedas / Mild</option>
+            </select>
+          </div>
+          <div>
+            <p class="text-[11px] text-ink-400 font-medium mb-1">Gaya Masak</p>
+            <select id="cfg-style" onchange="saveSettingsFromUI()" class="w-full bg-cream border border-[#EDE8E0] rounded-xl px-2.5 py-1.5 text-xs font-bold text-ink-900">
+              <option value="Cepat & mudah" selected>Cepat & mudah</option>
+              <option value="Batch Meal Prep">Batch Meal Prep</option>
+              <option value="Hemat Budget">Hemat Budget</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-terra-50 text-terra-500 flex items-center justify-center">🛡️</span>
+            <div>
+              <p class="text-[11px] text-ink-400 font-medium">Alergi & Bahan Dihindari</p>
+              <p class="text-xs text-ink-700">Otomatis difilter dari jadwal meal prep & AI Chef</p>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <input id="cfg-avoid-input" type="text" placeholder="Tambah pantangan (misal: cabai, tauge, udang)..." class="flex-1 bg-cream border border-[#EDE8E0] rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-terra-500" />
+            <button onclick="addAvoidTag()" class="bg-terra-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl">Tambah</button>
+          </div>
+          <div id="cfg-avoid-tags" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Group 3: Aplikasi & Data + Collapsible Public Hosting Config -->
+      <div class="bg-sage-100 rounded-2xl p-4 space-y-2.5">
+        <h3 class="text-sm font-extrabold text-ink-900 px-1">Aplikasi & Data</h3>
+
+        <div class="bg-white rounded-2xl p-4 space-y-2.5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="exportBackupJSON()" class="bg-sage-600 hover:bg-sage-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition">
+              <span>📤</span>
+              <span>Export JSON</span>
+            </button>
+            <label class="bg-cream hover:bg-[#EFECE6] border border-[#DFD8CD] text-ink-900 text-xs font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition">
+              <span>📥</span>
+              <span>Import JSON</span>
+              <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+            </label>
+          </div>
+
+          <button onclick="openInstallPwaModal()" class="w-full bg-cream hover:bg-[#EFECE6] border border-[#EDE8E0] text-ink-900 text-xs font-extrabold py-2.5 px-4 rounded-xl flex items-center justify-between transition">
+            <span class="flex items-center gap-2">
+              <span>📲</span>
+              <span>Pasang DapurAliza di Layar Utama HP</span>
+            </span>
+            <span>›</span>
+          </button>
+
+          <!-- Collapsible Public Hosting Config -->
+          <div class="border border-[#EDE8E0] rounded-2xl overflow-hidden">
+            <button type="button" onclick="toggleHostingAccordion()" class="w-full bg-peach-100/80 hover:bg-peach-100 p-3 flex items-center justify-between text-left">
+              <span class="text-xs font-extrabold text-ink-900 flex items-center gap-2">
+                <span>🌐</span>
+                <span>Konfigurasi Firebase & Gemini AI (Hosting Publik)</span>
+              </span>
+              <span id="hosting-acc-chevron" class="text-xs font-extrabold text-terra-600">Buka ▾</span>
+            </button>
+            <div id="hosting-acc-body" class="hidden p-3.5 bg-cream space-y-2.5 border-t border-[#EDE8E0]">
+              <p class="text-[11px] text-ink-700 leading-relaxed">
+                Jika kamu men-deploy <b>DapurAliza</b> ke Netlify / Vercel / Firebase Hosting, tempel <b>Firebase Config JSON</b> (dari Firebase Console → Project Settings) dan <b>Gemini API Key</b> di bawah ini agar Login Multi-User & AI Chef aktif penuh untuk semua pengunjung.
+              </p>
+              <form onsubmit="savePublicHostingConfig(event)" class="space-y-2">
+                <div>
+                  <label class="block text-[10px] font-bold text-ink-500 mb-1">Gemini API Key (Opsional)</label>
+                  <input id="pub-gemini-key" type="password" placeholder="AIzaSy..." class="w-full bg-white border border-[#EDE8E0] rounded-xl px-3 py-2 text-xs font-mono" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-ink-500 mb-1">Firebase Config JSON</label>
+                  <textarea id="pub-firebase-json" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","storageBucket":"...","messagingSenderId":"...","appId":"..."}' class="w-full bg-white border border-[#EDE8E0] rounded-xl p-2.5 text-xs font-mono"></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" onclick="clearPublicHostingConfig()" class="bg-white border border-[#EDE8E0] text-ink-700 font-bold text-xs py-2 rounded-xl">Hapus</button>
+                  <button type="submit" class="bg-terra-500 hover:bg-terra-600 text-white font-extrabold text-xs py-2 rounded-xl">Simpan & Muat Ulang</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <button onclick="openResetModal()" class="w-full text-center text-xs font-bold text-red-600 hover:text-red-700 py-1">
+            Reset Data Demo
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STICKY 5-TAB BOTTOM NAVIGATION BAR                                    -->
+    <!-- ===================================================================== -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-2xl bg-white/95 backdrop-blur-md border-t border-[#EDE8E0] px-2 py-2 z-40">
+      <div class="grid grid-cols-5 gap-1">
+        <button onclick="switchTab('rencana')" data-nav="rencana" class="nav-btn flex flex-col items-center justify-center py-1 rounded-2xl transition">
+          <div class="nav-pill px-4 py-1 rounded-full transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          </div>
+          <span class="text-[11px] font-bold mt-0.5">Rencana</span>
+        </button>
+
+        <button onclick="switchTab('belanja')" data-nav="belanja" class="nav-btn flex flex-col items-center justify-center py-1 rounded-2xl transition relative">
+          <div class="nav-pill px-4 py-1 rounded-full transition relative">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            <span id="nav-shop-badge" class="absolute -top-0.5 right-1.5 w-2 h-2 rounded-full bg-terra-500"></span>
+          </div>
+          <span class="text-[11px] font-bold mt-0.5">Belanja</span>
+        </button>
+
+        <button onclick="switchTab('resepku')" data-nav="resepku" class="nav-btn flex flex-col items-center justify-center py-1 rounded-2xl transition">
+          <div class="nav-pill px-4 py-1 rounded-full transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </div>
+          <span class="text-[11px] font-bold mt-0.5">Resepku</span>
+        </button>
+
+        <button onclick="switchTab('stok')" data-nav="stok" class="nav-btn flex flex-col items-center justify-center py-1 rounded-2xl transition">
+          <div class="nav-pill px-4 py-1 rounded-full transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2.5"/><line x1="5" y1="10" x2="19" y2="10"/><line x1="9" y1="6" x2="9" y2="7"/><line x1="9" y1="14" x2="9" y2="17"/></svg>
+          </div>
+          <span class="text-[11px] font-bold mt-0.5">Stok</span>
+        </button>
+
+        <button onclick="switchTab('pengaturan')" data-nav="pengaturan" class="nav-btn flex flex-col items-center justify-center py-1 rounded-2xl transition">
+          <div class="nav-pill px-4 py-1 rounded-full transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </div>
+          <span class="text-[11px] font-bold mt-0.5">Pengaturan</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- MODALS                                                                -->
+    <!-- ===================================================================== -->
+
+    <!-- MODAL 1: INTERACTIVE RECIPE DETAIL & COOKING MODE                     -->
+    <div id="modal-recipe" class="fixed inset-0 bg-black/45 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+      <div id="modal-recipe-body" class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl max-h-[92vh] overflow-y-auto"></div>
+    </div>
+
+    <!-- MODAL 2: AI RECIPE BRAINSTORMER ("✨ AI PIKIRKAN RESEP BARU")           -->
+    <div id="modal-ai-recipe" class="fixed inset-0 bg-black/45 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl max-h-[92vh] overflow-y-auto">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-terra-600 bg-terra-50 px-2.5 py-0.5 rounded-full">DapurAliza AI Chef</span>
+            <h3 class="text-lg font-extrabold text-ink-900 mt-1">AI Pikirkan Resep & Cara Masak</h3>
+            <p class="text-xs text-ink-500">Otomatis menyesuaikan isi kulkas, alat masak, & pantanganmu</p>
+          </div>
+          <button onclick="closeModal('modal-ai-recipe')" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center text-ink-700 font-bold shrink-0">✕</button>
+        </div>
+
+        <div class="bg-sage-100 rounded-2xl p-3.5 space-y-2 border border-sage-200">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-extrabold text-ink-900">🧊 Masak dari Isi Kulkas</p>
+              <p id="ai-stok-preview" class="text-[11px] text-ink-700 mt-0.5">Memprioritaskan Bayam, Daun Bawang, Tahu Putih...</p>
+            </div>
+            <button onclick="generateAiRecipesFromStok()" class="bg-sage-600 hover:bg-sage-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl shrink-0 transition">
+              Racik 2 Resep
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block text-xs font-extrabold text-ink-900">Atau tulis ide masakan yang kamu mau:</label>
+          <textarea id="ai-custom-prompt" rows="2" placeholder="Contoh: Olahan ayam gurih tanpa pedas untuk meal prep 3 hari pakai teflon/kukusan..." class="w-full bg-cream border border-[#EDE8E0] rounded-2xl p-3 text-xs sm:text-sm focus:outline-none focus:border-terra-500"></textarea>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="setAiPromptChip('Olahan ayam gurih tanpa pedas untuk meal prep 3 hari di thinwall')" class="text-[11px] bg-cream hover:bg-peach-100 border border-[#EDE8E0] px-2.5 py-1 rounded-full font-semibold">🍱 Meal prep ayam 3 hari</button>
+            <button type="button" onclick="setAiPromptChip('Menu sarapan 10 menit pakai telur dan sayur di kulkas')" class="text-[11px] bg-cream hover:bg-peach-100 border border-[#EDE8E0] px-2.5 py-1 rounded-full font-semibold">⚡ Sarapan 10 menit</button>
+            <button type="button" onclick="setAiPromptChip('Masakan kukus rendah minyak yang lembut dan gurih')" class="text-[11px] bg-cream hover:bg-peach-100 border border-[#EDE8E0] px-2.5 py-1 rounded-full font-semibold">♨️ Kukus sehat</button>
+          </div>
+          <button onclick="generateAiRecipesCustom()" class="w-full bg-terra-500 hover:bg-terra-600 text-white text-xs sm:text-sm font-extrabold py-3 rounded-2xl shadow-xs transition">
+            ✨ Pikirkan Resep & Panduan Masak Sekarang
+          </button>
+        </div>
+
+        <div id="ai-recipe-loading" class="hidden py-6 text-center space-y-2">
+          <div class="text-3xl spin-sparkle">👩‍🍳</div>
+          <p class="text-xs font-extrabold text-ink-900">AI Chef DapurAliza sedang meracik resep...</p>
+          <p class="text-[11px] text-ink-400">Menyesuaikan stok di kulkas, freezer, & pantanganmu</p>
+        </div>
+
+        <div id="ai-recipe-results" class="space-y-3"></div>
+      </div>
+    </div>
+
+    <!-- MODAL 3: TAMBAH / EDIT STOK DAPUR                                     -->
+    <div id="modal-stok" class="fixed inset-0 bg-black/45 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl max-h-[92vh] overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <h3 id="modal-stok-title" class="text-lg font-extrabold text-ink-900">Tambah Stok Dapur</h3>
+          <button onclick="closeModal('modal-stok')" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center text-ink-700 font-bold">✕</button>
+        </div>
+
+        <div class="space-y-1.5">
+          <p class="text-[11px] font-bold text-ink-500">Isi Cepat Bahan Umum:</p>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="fillQuickStok('🥚','Telur Ayam','Kulkas','Protein & Lauk',10,'butir')" class="text-[11px] font-semibold bg-cream hover:bg-peach-100 border border-[#EDE8E0] px-2.5 py-1 rounded-full">🥚 Telur</button>
+            <button type="button" onclick="fillQuickStok('🍗','Ayam Fillet / Potong','Freezer','Protein & Lauk',500,'g')" class="text-[11px] font-semibold bg-cream hover:bg-peach-100 border border-[#EDE8E0] px-2.5 py-1 rounded-full">🍗 Ayam</button>
+            <button type="button" onclick="fillQuickStok('🧱','Tempe','Kulkas','Protein & Lauk',1,'pack')" class="text-[11px] font-semibold bg-cream hover:bg-peach-100 border border-[#EDE8E0] px-2.5 py-1 rounded-full">🧱 Tempe</button>
+            <button type="button" onclick="fillQuickStok('🥬','Pakcoy','Kulkas','Sayur',2,'ikat')" class="text-[11px] font-semibold bg-cream hover:bg-peach-100 border border-[#EDE8E0] px-2.5 py-1 rounded-full">🥬 Pakcoy</button>
+            <button type="button" onclick="fillQuickStok('🧄','Bawang Putih','Lemari Dapur','Bumbu Dapur',150,'g')" class="text-[11px] font-semibold bg-cream hover:bg-peach-100 border border-[#EDE8E0] px-2.5 py-1 rounded-full">🧄 Bawang Putih</button>
+          </div>
+        </div>
+
+        <form id="form-stok" onsubmit="saveStokForm(event)" class="space-y-3">
+          <input type="hidden" id="stok-edit-id" />
+          <div class="grid grid-cols-4 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-ink-500 mb-1">Ikon</label>
+              <input id="stok-emoji" type="text" value="🥬" maxlength="4" class="w-full text-center text-xl bg-cream border border-[#EDE8E0] rounded-xl py-2" />
+            </div>
+            <div class="col-span-3">
+              <label class="block text-[11px] font-bold text-ink-500 mb-1">Nama Bahan *</label>
+              <input id="stok-name" type="text" required placeholder="Contoh: Sawi Hijau, Tahu Putih..." class="w-full bg-cream border border-[#EDE8E0] rounded-xl px-3.5 py-2.5 text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-ink-500 mb-1">Lokasi Simpan</label>
+            <div class="grid grid-cols-3 gap-2">
+              <label class="cursor-pointer">
+                <input type="radio" name="stok-loc" value="Kulkas" class="peer hidden" checked />
+                <div class="peer-checked:bg-terra-500 peer-checked:text-white bg-cream border border-[#EDE8E0] rounded-xl py-2 text-center text-xs font-bold transition">🧊 Kulkas</div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="stok-loc" value="Freezer" class="peer hidden" />
+                <div class="peer-checked:bg-terra-500 peer-checked:text-white bg-cream border border-[#EDE8E0] rounded-xl py-2 text-center text-xs font-bold transition">❄️ Freezer</div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="stok-loc" value="Lemari Dapur" class="peer hidden" />
+                <div class="peer-checked:bg-terra-500 peer-checked:text-white bg-cream border border-[#EDE8E0] rounded-xl py-2 text-center text-xs font-bold transition">🗄️ Lemari</div>
+              </label>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-ink-500 mb-1">Jumlah / Berat</label>
+              <input id="stok-qty" type="number" step="0.5" min="0" value="1" required class="w-full bg-cream border border-[#EDE8E0] rounded-xl px-3.5 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-ink-500 mb-1">Satuan</label>
+              <select id="stok-unit" class="w-full bg-cream border border-[#EDE8E0] rounded-xl px-3 py-2 text-sm">
+                <option value="g">g</option>
+                <option value="butir">butir</option>
+                <option value="ikat">ikat</option>
+                <option value="potong">potong</option>
+                <option value="pack">pack</option>
+                <option value="buah">buah</option>
+                <option value="batang">batang</option>
+                <option value="ml">ml</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-ink-500 mb-1">Kategori</label>
+            <select id="stok-cat" class="w-full bg-cream border border-[#EDE8E0] rounded-xl px-3.5 py-2 text-sm">
+              <option value="Sayur">Sayur</option>
+              <option value="Protein & Lauk">Protein & Lauk</option>
+              <option value="Beras & Serealia">Beras & Serealia</option>
+              <option value="Bumbu Dapur">Bumbu Dapur</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-ink-500 mb-1">Status</label>
+            <div class="grid grid-cols-3 gap-2">
+              <label class="cursor-pointer">
+                <input type="radio" name="stok-status" value="Tersedia" class="peer hidden" checked />
+                <div class="peer-checked:bg-sage-600 peer-checked:text-white bg-sage-50 border border-sage-200 text-sage-700 rounded-xl py-2 text-center text-xs font-bold">✓ Tersedia</div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="stok-status" value="Pakai Dulu" class="peer hidden" />
+                <div class="peer-checked:bg-amber-500 peer-checked:text-white bg-amber-50 border border-amber-200 text-amber-800 rounded-xl py-2 text-center text-xs font-bold">⚠️ Pakai Dulu</div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="stok-status" value="Habis" class="peer hidden" />
+                <div class="peer-checked:bg-red-500 peer-checked:text-white bg-red-50 border border-red-200 text-red-700 rounded-xl py-2 text-center text-xs font-bold">✕ Habis</div>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-ink-500 mb-1">Catatan (Opsional)</label>
+            <input id="stok-note" type="text" placeholder="Contoh: Kotak thinwall rak tengah..." class="w-full bg-cream border border-[#EDE8E0] rounded-xl px-3.5 py-2 text-sm" />
+          </div>
+
+          <button type="submit" class="w-full bg-terra-500 hover:bg-terra-600 text-white font-extrabold py-3 rounded-2xl shadow-xs">
+            Simpan Stok Dapur
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL 4: TAMBAH ITEM BELANJA MANUAL                                  -->
+    <div id="modal-shop-manual" class="fixed inset-0 bg-black/45 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-extrabold text-ink-900">Tambah Belanja Manual</h3>
+          <button onclick="closeModal('modal-shop-manual')" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center text-ink-700 font-bold">✕</button>
+        </div>
+        <form onsubmit="saveManualShopItem(event)" class="space-y-3">
+          <div>
+            <label class="block text-[11px] font-bold text-ink-500 mb-1">Nama Item *</label>
+            <input id="manual-shop-name" type="text" required placeholder="Contoh: Kaldu Jamur, Tisu Dapur..." class="w-full bg-cream border border-[#EDE8E0] rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-ink-500 mb-1">Jumlah / Takaran</label>
+              <input id="manual-shop-amount" type="text" value="1 pack" required class="w-full bg-cream border border-[#EDE8E0] rounded-xl px-3.5 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-ink-500 mb-1">Estimasi Harga (Rp)</label>
+              <input id="manual-shop-price" type="number" step="500" value="7500" required class="w-full bg-cream border border-[#EDE8E0] rounded-xl px-3.5 py-2 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-ink-500 mb-1">Kategori</label>
+            <select id="manual-shop-cat" class="w-full bg-cream border border-[#EDE8E0] rounded-xl px-3.5 py-2 text-sm">
+              <option value="Sayur">Sayur</option>
+              <option value="Protein & Lauk">Protein & Lauk</option>
+              <option value="Beras & Serealia">Beras & Serealia</option>
+              <option value="Bumbu Dapur">Bumbu Dapur</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+          <button type="submit" class="w-full bg-terra-500 hover:bg-terra-600 text-white font-extrabold py-3 rounded-2xl">
+            Tambahkan ke Daftar Belanja
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL 5: BUAT RESEP SENDIRI                                           -->
+    <div id="modal-create-recipe" class="fixed inset-0 bg-black/45 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-extrabold text-ink-900">Buat Resep Baru</h3>
+          <button onclick="closeModal('modal-create-recipe')" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center text-ink-700 font-bold">✕</button>
+        </div>
+        <form onsubmit="saveCustomRecipe(event)" class="space-y-3">
+          <div class="grid grid-cols-4 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-ink-500 mb-1">Ikon</label>
+              <input id="new-rec-emoji" type="text" value="🍲" maxlength="4" class="w-full text-center text-xl bg-cream border border-[#EDE8E0] rounded-xl py-2" />
+            </div>
+            <div class="col-span-3">
+              <label class="block text-[11px] font-bold text-ink-500 mb-1">Nama Masakan *</label>
+              <input id="new-rec-title" type="text" required placeholder="Contoh: Tumis Kangkung Bawang Putih" class="w-full bg-cream border border-[#EDE8E0] rounded-xl px-3.5 py-2.5 text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-ink-500 mb-1">Kategori</label>
+              <select id="new-rec-cat" class="w-full bg-cream border border-[#EDE8E0] rounded-xl px-3 py-2 text-sm">
+                <option value="Lauk Utama">Lauk Utama</option>
+                <option value="Sayur">Sayur</option>
+                <option value="Pelengkap">Pelengkap</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-ink-500 mb-1">Waktu Masak (mnt)</label>
+              <input id="new-rec-time" type="number" value="15" min="3" required class="w-full bg-cream border border-[#EDE8E0] rounded-xl px-3.5 py-2 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-ink-500 mb-1">Bahan Utama (pisahkan koma) *</label>
+            <input id="new-rec-ings" type="text" required placeholder="Contoh: Kangkung, Bawang Putih, Bawang Merah, Minyak Goreng" class="w-full bg-cream border border-[#EDE8E0] rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-ink-500 mb-1">Langkah Memasak Singkat</label>
+            <textarea id="new-rec-steps" rows="2" placeholder="Contoh: Tumis bawang putih harum, masukkan kangkung dan bumbu, aduk cepat 2 menit." class="w-full bg-cream border border-[#EDE8E0] rounded-xl p-3 text-xs"></textarea>
+          </div>
+          <button type="submit" class="w-full bg-terra-500 hover:bg-terra-600 text-white font-extrabold py-3 rounded-2xl">
+            Simpan Resep ke DapurAliza
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL 6: KONFIRMASI RESET                                             -->
+    <div id="modal-reset" class="fixed inset-0 bg-black/45 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+      <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-4 shadow-xl text-center">
+        <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center text-xl mx-auto">⚠️</div>
+        <div>
+          <h3 class="text-base font-extrabold text-ink-900">Reset Data Demo DapurAliza?</h3>
+          <p class="text-xs text-ink-500 mt-1">Stok kulkas, jadwal meal prep, resep AI, dan pengaturan akan dikembalikan ke data awal.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="closeModal('modal-reset')" class="bg-cream text-ink-900 font-bold text-xs py-2.5 rounded-xl">Batal</button>
+          <button onclick="confirmResetAll()" class="bg-red-600 text-white font-bold text-xs py-2.5 rounded-xl">Ya, Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL 7: MULTI-USER LOGIN / REGISTER / GUEST MODE                     -->
+    <div id="modal-auth" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl max-h-[92vh] overflow-y-auto">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-sage-700 bg-sage-100 px-2.5 py-0.5 rounded-full">☁️ DapurAliza Cloud Sync</span>
+            <h3 id="auth-modal-title" class="text-lg font-extrabold text-ink-900 mt-1">Masuk ke DapurAliza</h3>
+            <p class="text-xs text-ink-500">Simpan stok kulkas, jadwal meal prep & resep pribadimu agar sinkron di HP dan Laptop</p>
+          </div>
+          <button onclick="closeModal('modal-auth')" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center text-ink-700 font-bold shrink-0">✕</button>
+        </div>
+
+        <!-- Signed-In Account Summary View -->
+        <div id="auth-signed-in-view" class="hidden space-y-3">
+          <div class="bg-sage-100 rounded-2xl p-4 border border-sage-200 flex items-center gap-3">
+            <div id="modal-user-avatar" class="w-12 h-12 rounded-full bg-terra-500 text-white font-extrabold text-lg flex items-center justify-center overflow-hidden shrink-0">A</div>
+            <div class="min-w-0">
+              <p id="modal-user-name" class="text-sm font-extrabold text-ink-900 truncate">Pengguna DapurAliza</p>
+              <p id="modal-user-email" class="text-xs text-ink-700 truncate">email@contoh.com</p>
+              <p class="text-[11px] font-bold text-sage-700 mt-0.5">☁️ Tersinkronisasi otomatis ke Cloud</p>
+            </div>
+          </div>
+
+          <button onclick="syncGuestDataToCloudAccount()" class="w-full bg-cream hover:bg-peach-100 border border-[#EDE8E0] text-ink-900 text-xs font-extrabold py-3 rounded-2xl transition">
+            📥 Gabungkan Data Lokal Tamu ke Akun Ini
+          </button>
+
+          <button onclick="handleLogoutUser()" class="w-full bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-extrabold py-3 rounded-2xl transition">
+            Keluar dari Akun (Logout)
+          </button>
+        </div>
+
+        <!-- Login / Register Form View -->
+        <div id="auth-guest-view" class="space-y-3.5">
+          <button onclick="handleGoogleSignIn()" class="w-full bg-white hover:bg-cream border-2 border-[#EDE8E0] text-ink-900 text-xs sm:text-sm font-extrabold py-3 px-4 rounded-2xl flex items-center justify-center gap-2.5 shadow-2xs transition">
+            <svg class="w-5 h-5" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+            </svg>
+            <span>Masuk dengan Google</span>
+          </button>
+
+          <div class="relative flex items-center py-0.5">
+            <div class="flex-grow border-t border-[#EDE8E0]"></div>
+            <span class="shrink mx-3 text-[11px] font-bold text-ink-400">atau pakai Email & Password</span>
+            <div class="flex-grow border-t border-[#EDE8E0]"></div>
+          </div>
+
+          <div class="grid grid-cols-2 bg-cream p-1 rounded-2xl border border-[#EDE8E0]">
+            <button type="button" id="tab-auth-login" onclick="setAuthFormMode('login')" class="py-1.5 rounded-xl text-xs font-extrabold bg-white text-ink-900 shadow-2xs transition">
+              Masuk (Login)
+            </button>
+            <button type="button" id="tab-auth-register" onclick="setAuthFormMode('register')" class="py-1.5 rounded-xl text-xs font-extrabold text-ink-500 transition">
+              Daftar Baru
+            </button>
+          </div>
+
+          <form onsubmit="handleEmailAuthSubmit(event)" class="space-y-2.5">
+            <div id="auth-name-field" class="hidden">
+              <label class="block text-[11px] font-bold text-ink-500 mb-1">Nama Panggilan</label>
+              <input id="auth-name-input" type="text" placeholder="Contoh: Aliza, Dapur Aliza..." class="w-full bg-cream border border-[#EDE8E0] rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-terra-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-ink-500 mb-1">Email</label>
+              <input id="auth-email-input" type="email" required placeholder="aliza@email.com" class="w-full bg-cream border border-[#EDE8E0] rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-terra-500" />
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-[11px] font-bold text-ink-500">Password (min. 6 karakter)</label>
+                <button type="button" onclick="handlePasswordReset()" class="text-[11px] font-bold text-terra-500 hover:underline">Lupa password?</button>
+              </div>
+              <input id="auth-pass-input" type="password" required minlength="6" placeholder="••••••••" class="w-full bg-cream border border-[#EDE8E0] rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-terra-500" />
+            </div>
+
+            <p id="auth-error-msg" class="hidden text-xs font-bold text-red-600 bg-red-50 border border-red-200 rounded-xl p-2.5"></p>
+
+            <button id="auth-submit-btn" type="submit" class="w-full bg-terra-500 hover:bg-terra-600 text-white text-xs sm:text-sm font-extrabold py-3 rounded-2xl shadow-xs transition">
+              Masuk ke Akun
+            </button>
+          </form>
+
+          <button onclick="continueAsGuest()" class="w-full bg-sage-100 hover:bg-sage-200 text-sage-700 text-xs font-extrabold py-2.5 rounded-2xl transition">
+            Lanjutkan sebagai Tamu (Mode Lokal) →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL 8: CARA PASANG DAPURALIZA DI LAYAR UTAMA HP (PWA GUIDE)         -->
+    <div id="modal-install-pwa" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-extrabold text-ink-900">📲 Pasang DapurAliza di HP</h3>
+          <button onclick="closeModal('modal-install-pwa')" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center text-ink-700 font-bold">✕</button>
+        </div>
+        <div class="space-y-3 text-xs text-ink-700">
+          <div class="bg-sage-100 p-3.5 rounded-2xl space-y-1">
+            <p class="font-extrabold text-ink-900">🤖 Pengguna Android (Google Chrome):</p>
+            <p>1. Buka link website <b>DapurAliza</b> di Google Chrome.</p>
+            <p>2. Ketuk ikon <b>Titik Tiga (⋮)</b> di pojok kanan atas.</p>
+            <p>3. Pilih <b>"Tambahkan ke Layar Utama" (Add to Home Screen)</b> → ketuk <b>Instal</b>.</p>
+          </div>
+          <div class="bg-peach-100 p-3.5 rounded-2xl space-y-1">
+            <p class="font-extrabold text-ink-900">🍎 Pengguna iPhone / iPad (Safari):</p>
+            <p>1. Buka link website <b>DapurAliza</b> di Safari.</p>
+            <p>2. Ketuk tombol <b>Share (ikon kotak panah atas)</b> di bilah bawah.</p>
+            <p>3. Gulir ke bawah dan pilih <b>"Add to Home Screen"</b>.</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-install-pwa')" class="w-full bg-terra-500 text-white font-extrabold text-xs py-3 rounded-2xl">Mengerti</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SCRIPTS (app.js deferred first, then firebase.js module)              -->
+  <!-- ===================================================================== -->
+  <script src="app.js" defer></script>
+  <script type="module" src="firebase.js"></script>
+</body>
+</html>
